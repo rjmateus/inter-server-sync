@@ -78,6 +78,11 @@ func processChannelNG(db *sql.DB, writer *bufio.Writer, channelLabel string,
 	log.Debug().Msg("finished print table order")
 	generateChannelChildLink(db, channelLabel, writer)
 
+	if options.SkipRepos {
+		log.Info().Msgf("Skipping repository export for channel %s", channelLabel)
+		return
+	}
+
 	archType, err := utils.LookupChannelArchType(db, channelLabel)
 	if err != nil {
 		log.Panic().Err(err).Str("channel", channelLabel).Msg("could not read channel arch type")

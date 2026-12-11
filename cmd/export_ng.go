@@ -46,6 +46,7 @@ func newExportNGCommand() *cobra.Command {
 	flags.StringVar(&options.SignKey, "signKey", "/etc/pki/tls/private/spacewalk.key", "Private certificate used for signing the export")
 	flags.StringVar(&certificate, "certificate", "/etc/pki/tls/certs/spacewalk.crt", "Public certificate to be included in the export. Subject of CA validation during import")
 	flags.StringVar(&options.PassFile, "passfile", "", "Path to the file with certificate password if needed")
+	flags.BoolVar(&options.SkipRepos, "skipRepos", false, "Skip repository export but still create the channels structure")
 	return command
 }
 

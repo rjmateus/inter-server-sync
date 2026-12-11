@@ -25,6 +25,7 @@ type DumperOptions struct {
 	PassFile                  string
 	Force                     bool
 	StoragePaths              utils.StoragePaths
+	SkipRepos                 bool
 }
 
 func (opt *DumperOptions) loadStoragePaths() error {

@@ -76,6 +76,7 @@ func dumpChannelsErrataNG(db *sql.DB, options DumperOptions, channels []string) 
 		log.Fatal().Err(err).Msg("Error detecting channels with errata to export")
 	}
 	if len(debChannels) == 0 {
+		log.Debug().Msg("No deb channels with errata to export")
 		return
 	}
 

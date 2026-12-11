@@ -44,7 +44,7 @@ func TestExportFlagsAreIndependent(t *testing.T) {
 		"signKey": "/tmp/signing-key", "certificate": "/tmp/certificate", "passfile": "/tmp/password",
 	}
 	exportNGCmd.LocalNonPersistentFlags().VisitAll(func(ngFlag *pflag.Flag) {
-		if ngFlag.Name == "force" {
+		if ngFlag.Name == "force" || ngFlag.Name == "skipRepos" {
 			return // NG-only flags are tested separately below.
 		}
 		t.Run(ngFlag.Name, func(t *testing.T) {
@@ -97,5 +97,24 @@ func TestExportNGForceFlag(t *testing.T) {
 	}
 	if value, err := newExportNGCommand().Flags().GetBool("force"); err != nil || value {
 		t.Fatal("force state leaked between command instances")
+	}
+}
+
+func TestExportNGSkipReposFlag(t *testing.T) {
+	if exportCmd.Flags().Lookup("skipRepos") != nil {
+		t.Fatal("skipRepos must not be exposed by legacy export")
+	}
+	command := newExportNGCommand()
+	if value, err := command.Flags().GetBool("skipRepos"); err != nil || value {
+		t.Fatalf("skipRepos default = %v, error = %v", value, err)
+	}
+	if err := command.ParseFlags([]string{"--skipRepos"}); err != nil {
+		t.Fatal(err)
+	}
+	if value, err := command.Flags().GetBool("skipRepos"); err != nil || !value {
+		t.Fatalf("parsed skipRepos = %v, error = %v", value, err)
+	}
+	if value, err := newExportNGCommand().Flags().GetBool("skipRepos"); err != nil || value {
+		t.Fatal("skipRepos state leaked between command instances")
 	}
 }
