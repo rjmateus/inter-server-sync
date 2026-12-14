@@ -228,8 +228,8 @@ func syncExportedChannelReposWithRunner(importDirectory string, archType func(st
 
 	scanner := bufio.NewScanner(file)
 	var syncErrors []string
+	var labels []string
 	for scanner.Scan() {
-
 		label := strings.TrimSpace(scanner.Text())
 		if label == "" {
 			continue
@@ -238,8 +238,14 @@ func syncExportedChannelReposWithRunner(importDirectory string, archType func(st
 			log.Warn().Str("channel", label).Msg("invalid channel label in export list; skipping")
 			continue
 		}
+		labels = append(labels, label)
+	}
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("read exported channel list %q: %w", channelsFile, err)
+	}
 
-		log.Info().Msgf("Processing Channel Import for: %s", label)
+	for index, label := range labels {
+		log.Info().Msgf("Processing Channel Import [%d/%d] for: %s", index+1, len(labels), label)
 		repositoryPath := filepath.Join(importDirectory, "repos", label)
 		syncType := resolveSyncType(label, repositoryPath, archType)
 		if !hasRepositoryMetadata(label, repositoryPath, syncType) {
@@ -264,9 +270,6 @@ func syncExportedChannelReposWithRunner(importDirectory string, archType func(st
 			}
 			log.Error().Err(runErr).Str("channel", label).Str("output", message).Msg("channel repository sync failed")
 		}
-	}
-	if err := scanner.Err(); err != nil {
-		return fmt.Errorf("read exported channel list %q: %w", channelsFile, err)
 	}
 	if len(syncErrors) > 0 {
 		return fmt.Errorf("channel repository sync failures: %s", strings.Join(syncErrors, "; "))
